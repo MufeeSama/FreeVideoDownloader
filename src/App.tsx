@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
 import { TitleBar } from "./components/layout/TitleBar";
 import { UrlInputBox } from "./components/parser/UrlInputBox";
 import { ClipboardModal } from "./components/parser/ClipboardModal";
@@ -11,7 +10,7 @@ import { ExitConfirmModal } from "./components/layout/ExitConfirmModal";
 import { useTheme } from "./hooks/useTheme";
 import { useClipboard } from "./hooks/useClipboard";
 import { useDownloadManager } from "./hooks/useDownloadManager";
-import { tauriApi } from "./services/tauriApi";
+import { desktopApi } from "./services/desktopApi";
 import { VideoParseResult } from "./types";
 import { Toaster, toast } from "sonner";
 import { Film, History as HistoryIcon, Download } from "lucide-react";
@@ -52,30 +51,17 @@ export default function App() {
 
   const handleConfirmExit = async () => {
     try {
-      await getCurrentWindow().destroy();
-    } catch {
-      await getCurrentWindow().close();
+      await desktopApi.windowConfirmExit();
+    } catch (e) {
+      console.warn("Failed to exit:", e);
     }
   };
 
+  // pywebview 的关闭拦截在 Python 侧完成，前端只需监听确认事件
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    const registerCloseListener = async () => {
-      try {
-        const appWindow = getCurrentWindow();
-        unlisten = await appWindow.onCloseRequested((event) => {
-          // 始终拦截系统关闭，弹出确认框（无论是否有进行中的任务）
-          event.preventDefault();
-          setIsExitModalOpen(true);
-        });
-      } catch (e) {
-        console.warn("Failed to listen onCloseRequested:", e);
-      }
-    };
-    registerCloseListener();
-    return () => {
-      if (unlisten) unlisten();
-    };
+    const handler = () => setIsExitModalOpen(true);
+    window.addEventListener("app://close-request", handler);
+    return () => window.removeEventListener("app://close-request", handler);
   }, []);
 
   // 执行短视频链接解析
@@ -88,9 +74,16 @@ export default function App() {
 
     setIsParsing(true);
     try {
-      const result = await tauriApi.parseVideo(raw);
+      const result = await desktopApi.parseVideo(raw);
       setParseResult(result);
-      toast.success("解析成功！已提取无水印媒体资源");
+      if (result.warning) {
+        // 画质降级时如实告知，而非让用户误以为作品本身没有 4K 原画
+        toast.warning("解析完成，但画质已降级", {
+          description: result.warning,
+        });
+      } else {
+        toast.success("解析成功！已提取无水印媒体资源");
+      }
     } catch (e: any) {
       toast.error("解析失败", {
         description: String(e) || "请检查网络或链接是否有效",
@@ -118,8 +111,8 @@ export default function App() {
   // 打开默认下载文件夹
   const handleOpenDownloadFolder = async () => {
     try {
-      const settings = await tauriApi.getSettings();
-      await tauriApi.openFolder(settings.default_download_dir);
+      const settings = await desktopApi.getSettings();
+      await desktopApi.openFolder(settings.default_download_dir);
     } catch (e) {
       console.warn("Failed to open folder:", e);
     }

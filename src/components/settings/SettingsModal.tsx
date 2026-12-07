@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { AppSettings } from "../../types";
-import { tauriApi } from "../../services/tauriApi";
+import { desktopApi } from "../../services/desktopApi";
 import {
   X,
   Folder,
@@ -32,14 +32,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   useEffect(() => {
     if (isOpen) {
-      tauriApi.getSettings().then((s) => setSettings(s)).catch((e) => console.warn(e));
+      desktopApi.getSettings().then((s) => setSettings(s)).catch((e) => console.warn(e));
     }
   }, [isOpen]);
 
   if (!isOpen || !settings) return null;
 
   const handleSelectFolder = async () => {
-    const selected = await tauriApi.selectDirectory(settings.default_download_dir);
+    const selected = await desktopApi.selectDirectory(settings.default_download_dir);
     if (selected) {
       setSettings({ ...settings, default_download_dir: selected });
     }
@@ -48,7 +48,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const handleSave = async () => {
     setIsLoading(true);
     try {
-      await tauriApi.saveSettings(settings);
+      await desktopApi.saveSettings(settings);
       onThemeChange(settings.theme);
       toast.success("配置已保存");
       onClose();

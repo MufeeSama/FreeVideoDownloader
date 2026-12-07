@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { desktopApi } from "../../services/desktopApi";
 import {
   Minus,
   Square,
@@ -31,27 +31,17 @@ export const TitleBar: React.FC<TitleBarProps> = ({
   const [isMaximized, setIsMaximized] = useState(false);
 
   useEffect(() => {
-    let unlisten: (() => void) | undefined;
-    const checkMaximized = async () => {
-      try {
-        const appWindow = getCurrentWindow();
-        setIsMaximized(await appWindow.isMaximized());
-        unlisten = await appWindow.onResized(async () => {
-          setIsMaximized(await appWindow.isMaximized());
-        });
-      } catch (e) {
-        console.warn("Not in Tauri window environment:", e);
-      }
+    const handler = (event: Event) => {
+      const detail = (event as CustomEvent<{ maximized: boolean }>).detail;
+      setIsMaximized(Boolean(detail?.maximized));
     };
-    checkMaximized();
-    return () => {
-      if (unlisten) unlisten();
-    };
+    window.addEventListener("window://maximized", handler);
+    return () => window.removeEventListener("window://maximized", handler);
   }, []);
 
   const handleMinimize = async () => {
     try {
-      await getCurrentWindow().minimize();
+      await desktopApi.windowMinimize();
     } catch (e) {
       console.warn(e);
     }
@@ -59,7 +49,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
 
   const handleToggleMaximize = async () => {
     try {
-      await getCurrentWindow().toggleMaximize();
+      await desktopApi.windowToggleMaximize();
     } catch (e) {
       console.warn(e);
     }
@@ -70,20 +60,23 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       onClose();
       return;
     }
-    try {
-      await getCurrentWindow().close();
-    } catch (e) {
-      console.warn(e);
-    }
+    // 触发前端确认弹窗（与 Python 侧关闭拦截同一事件）
+    window.dispatchEvent(new Event("app://close-request"));
   };
 
   return (
     <header
-      data-tauri-drag-region
       className="h-10 w-full flex items-center justify-between px-3 select-none border-b border-[var(--card-border)] bg-[#fdfbf7] dark:bg-[#12110f] z-50 fixed top-0 left-0 right-0"
     >
+      {/* Drag strip sits behind the controls so buttons never start a window drag. */}
+      <div
+        data-webview-drag-region
+        className="absolute inset-0"
+        aria-hidden="true"
+      />
+
       {/* Left: App Logo & Title */}
-      <div className="flex items-center gap-2 pointer-events-none" data-tauri-drag-region>
+      <div className="relative flex items-center gap-2 pointer-events-none">
         <div className="w-5 h-5 rounded bg-[#efe9df] dark:bg-[#262421] border border-[var(--card-border)] flex items-center justify-center text-amber-600 dark:text-amber-500">
           <Film className="w-3 h-3" aria-hidden="true" />
         </div>
@@ -96,7 +89,7 @@ export const TitleBar: React.FC<TitleBarProps> = ({
       </div>
 
       {/* Right: Actions & Window Controls */}
-      <div className="flex items-center gap-0.5">
+      <div className="relative flex items-center gap-0.5">
         {/* Open Download Directory Button */}
         <button
           type="button"

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { DownloadTaskRecord, StartDownloadParams, DownloadProgressPayload } from "../types";
-import { tauriApi } from "../services/tauriApi";
+import { desktopApi } from "../services/desktopApi";
 import { toast } from "sonner";
 
 export function useDownloadManager() {
@@ -11,7 +11,7 @@ export function useDownloadManager() {
   const refreshHistory = useCallback(async () => {
     setIsLoadingHistory(true);
     try {
-      const records = await tauriApi.getHistory();
+      const records = await desktopApi.getHistory();
       setHistory(records);
     } catch (e) {
       console.warn("Failed to fetch history:", e);
@@ -28,7 +28,7 @@ export function useDownloadManager() {
     let unlistenFailed: (() => void) | undefined;
 
     const setupListeners = async () => {
-      unlistenProgress = await tauriApi.onDownloadProgress((payload: DownloadProgressPayload) => {
+      unlistenProgress = await desktopApi.onDownloadProgress((payload: DownloadProgressPayload) => {
         setTasks((prev) => {
           const idx = prev.findIndex((t) => t.id === payload.task_id);
           if (idx !== -1) {
@@ -47,19 +47,19 @@ export function useDownloadManager() {
         });
       });
 
-      unlistenCompleted = await tauriApi.onDownloadCompleted((data) => {
+      unlistenCompleted = await desktopApi.onDownloadCompleted((data) => {
         setTasks((prev) => prev.filter((t) => t.id !== data.task_id));
         refreshHistory();
         toast.success("视频下载完成！", {
           description: data.save_path,
           action: {
             label: "在文件夹中打开",
-            onClick: () => tauriApi.openInExplorer(data.save_path),
+            onClick: () => desktopApi.openInExplorer(data.save_path),
           },
         });
       });
 
-      unlistenFailed = await tauriApi.onDownloadFailed((data) => {
+      unlistenFailed = await desktopApi.onDownloadFailed((data) => {
         setTasks((prev) =>
           prev.map((t) =>
             t.id === data.task_id
@@ -85,7 +85,7 @@ export function useDownloadManager() {
 
   const startDownload = async (params: StartDownloadParams) => {
     try {
-      const record = await tauriApi.startDownload(params);
+      const record = await desktopApi.startDownload(params);
       setTasks((prev) => [record, ...prev]);
       toast.info(`已加入下载队列: ${params.title}`);
     } catch (e: any) {
@@ -95,7 +95,7 @@ export function useDownloadManager() {
 
   const cancelDownload = async (taskId: string) => {
     try {
-      await tauriApi.cancelDownload(taskId);
+      await desktopApi.cancelDownload(taskId);
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
       toast.info("已取消下载");
     } catch (e: any) {
@@ -105,7 +105,7 @@ export function useDownloadManager() {
 
   const clearHistory = async () => {
     try {
-      await tauriApi.clearHistory();
+      await desktopApi.clearHistory();
       setHistory([]);
       toast.success("已清空历史记录");
     } catch (e: any) {

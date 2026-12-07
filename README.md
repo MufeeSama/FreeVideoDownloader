@@ -2,106 +2,123 @@
 
 <div align="center">
 
-![Free Video Downloader](https://img.shields.io/badge/Tauri-v2.0-blue?style=for-the-badge&logo=tauri)
+![Python](https://img.shields.io/badge/Python-3.12+-3776ab?style=for-the-badge&logo=python)
+![pywebview](https://img.shields.io/badge/pywebview-6.x-2f6f9f?style=for-the-badge)
 ![React](https://img.shields.io/badge/React-18.3-61dafb?style=for-the-badge&logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178c6?style=for-the-badge&logo=typescript)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38bdf8?style=for-the-badge&logo=tailwindcss)
-![Rust](https://img.shields.io/badge/Rust-Tokio_Async-orange?style=for-the-badge&logo=rust)
 
-基于 **Tauri v2 + React 18 + TypeScript + Vite + Tailwind CSS** 构建的高性能跨平台桌面端短视频无水印下载工具。
+基于 **pywebview 6 + Python 3.12+ + React 18 + TypeScript + Vite + Tailwind CSS** 构建的 Windows 桌面短视频无水印下载工具。界面沿用原桌面端的无边框毛玻璃设计，后端使用 Python 原生线程与 httpx 完成解析、代理与流式下载。
 
 </div>
 
 ---
 
-## ✨ 核心特性
+## 核心特性
 
-- ⚡ **深度协议逆向解析**：完整还原 HelloTik 的动态网关签名鉴权（Gate Auth）、AES-256-GCM 请求信封加密与 AES-256-CBC 响应密文解密机制，秒级提取直链。
-- 🎬 **多清晰度自选下载**：支持 540p、720p、1080p、4K超高清/原画等多个清晰度档位自由选择与一键下载。
-- 🖼️ **图集与实况 LivePhoto**：完整支持小红书、抖音等图文作品的高清原图瀑布流画廊预览、单张下载与一键打包下载全部图集。
-- 🎵 **背景音乐一键提取**：自动分离短视频 BGM，支持独立保存为 MP3 音频文件。
-- 📋 **剪贴板智能监听**：在抖音、小红书等客户端复制分享文本后，桌面应用智能识别并浮窗提示“一键解析”，省去手动粘贴步骤。
-- 🚀 **Tokio 高性能流式下载引擎**：Rust 原生异步分块流式写入、支持断点续传（HTTP `Range`）与实时下载网速（MB/s）计算。
-- 📁 **智能归档与文件管理**：支持按「原作者」或「下载日期」自动分层建立子文件夹，下载完成后支持在系统资源管理器中一键定位高亮文件。
-- 🎨 **极简毛玻璃无边框美学**：自定义现代无边框磨砂顶栏，支持深色极夜 / 浅色明亮 / 跟随系统主题自适应切换。
+- **协议解析**：还原 HelloTik 动态网关签名、AES-256-GCM 请求信封与 AES-256-CBC 响应解密。
+- **多清晰度**：540p、720p、1080p、2K、4K 原画自由选择，4K 直链缺失时明确提示降级。
+- **图集与 LivePhoto**：小红书、抖音图文作品原图预览、单张下载与一键打包。
+- **背景音乐提取**：分离短视频 BGM 并保存为 MP3。
+- **剪贴板监听**：识别抖音、小红书等分享文本，浮窗提示一键解析。
+- **流式下载**：分块写入、`.part` 断点续传、实时速度与进度推送。
+- **智能归档**：按作者或下载日期分层，文件名清洗与模板命名。
+- **桌面集成**：无边框自绘标题栏、系统托盘、原生目录选择、资源管理器定位。
 
----
-
-## 🌐 支持平台
+## 支持平台
 
 | 平台 | 视频解析 | 图集/LivePhoto | 音频提取 | 多清晰度 |
 |---|:---:|:---:|:---:|:---:|
-| **抖音 (Douyin)** | ✅ | ✅ | ✅ | ✅ (540p/720p/1080p/超高清) |
+| **抖音 (Douyin)** | ✅ | ✅ | ✅ | ✅ |
 | **小红书 (Rednote)** | ✅ | ✅ | ✅ | ✅ |
 | **TikTok** | ✅ | ✅ | ✅ | ✅ |
 | **快手 (Kuaishou)** | ✅ | ✅ | ✅ | ✅ |
 | **Bilibili (B站)** | ✅ | ✅ | ✅ | ✅ |
 | **Instagram** | ✅ | ✅ | ✅ | ✅ |
 
----
+## 技术架构
 
-## 🛠️ 技术架构
-
-```
+```text
 FreeVideoDownloader/
-├── src-tauri/               # Rust 后端核心
-│   ├── src/
-│   │   ├── commands.rs      # Tauri v2 IPC 命令处理层
-│   │   ├── downloader.rs    # Tokio 异步流式下载器与断点续传
-│   │   ├── models.rs        # 数据结构与接口传输实体
-│   │   ├── parser.rs        # HelloTik 端到端加解密逆向引擎 (AES-GCM / CBC / SHA256)
-│   │   ├── storage.rs       # 本地配置与下载历史持久化、文件名清洗
-│   │   ├── lib.rs           # Tauri 插件注册与 AppState 注入
-│   │   └── main.rs          # 桌面启动入口
-│   ├── capabilities/        # Tauri v2 权限与安全策略配置
-│   ├── Cargo.toml           # Rust 依赖声明
-│   └── tauri.conf.json      # Tauri 窗口与构建配置
-├── src/                     # React 前端工程
-│   ├── components/
-│   │   ├── download/        # 实时下载队列与历史记录面板
-│   │   ├── layout/          # 自定义无边框毛玻璃顶栏 (TitleBar)
-│   │   ├── media/           # 媒体结果卡片、清晰度标签、内置播放器与画廊
-│   │   ├── parser/          # 智能输入框与剪贴板监听弹窗
-│   │   └── settings/        # 偏好设置面板 (下载目录/归档规则/主题)
-│   ├── hooks/               # useClipboard, useDownloadManager, useTheme
-│   ├── services/            # tauriApi IPC 桥接与事件订阅
-│   ├── types/               # 全局 TypeScript 类型定义
-│   ├── App.tsx              # 应用主界面组织
-│   └── index.css            # 全局样式与 Tailwind 指令
-├── package.json
-└── vite.config.ts
+├── app/                     # Python 桌面后端
+│   ├── main.py              # pywebview 窗口、托盘、关闭拦截
+│   ├── api.py               # window.pywebview.api 桥接与事件推送
+│   ├── server.py            # 本地静态资源服务 + 媒体代理（Range）
+│   ├── downloader.py        # 流式下载、断点续传、取消
+│   ├── parser.py            # HelloTik 加解密与 4K 直链解析
+│   ├── storage.py           # 设置与下载历史 JSON 持久化
+│   └── assets/              # 应用图标
+├── src/                     # React 前端
+│   ├── components/          # 标题栏、解析、媒体、下载、设置
+│   ├── hooks/               # 主题、剪贴板、下载队列
+│   ├── services/desktopApi.ts # pywebview IPC 封装
+│   └── types/
+├── scripts/
+│   ├── build.ps1            # 一键构建单 exe
+│   └── check.py             # 离线后端校验
+├── launcher.py              # PyInstaller 入口
+├── pyproject.toml
+├── uv.lock
+└── package.json
 ```
 
----
+运行时前端由本地 `127.0.0.1` 随机端口提供，因此 `navigator.clipboard` 处于安全上下文；同一服务提供 `/__proxy` 媒体代理，按平台注入 Referer 并透传 `Range`，解决防盗链与视频拖拽快进。
 
-## 🚀 快速开始与本地开发
+## 环境要求
 
-### 环境准备
-- **Node.js**: >= 18.0.0
-- **Rust**: >= 1.75.0 (`rustc --version`)
-- **包管理器**: `npm` 或 `pnpm`
+- **Windows 10 1803+ / Windows 11**，需要 WebView2 Runtime（Win11 自带，Win10 通常随 Edge 安装）。
+- **Python 3.12+**
+- **uv**：`https://docs.astral.sh/uv/`
+- **Node.js 18+** 与 npm
 
-### 安装与运行
-```bash
-# 1. 克隆项目
-git clone https://github.com/MufeeSama/FreeVideoDownloader.git
-cd FreeVideoDownloader
+## 开发
 
-# 2. 安装前端依赖
+```powershell
+uv sync --group dev
 npm install
-
-# 3. 启动本地桌面端开发模式
-npm run tauri dev
 ```
 
-### 构建打包发布
-```bash
-# 构建 Windows 安装包 (MSI / EXE / NSIS)
-npm run tauri build
+终端 1 启动 Vite：
+
+```powershell
+npm run dev
 ```
 
----
+终端 2 启动桌面窗口（`--dev` 会加载 `http://127.0.0.1:5173`，保留 HMR）：
 
-## 📄 免责声明
+```powershell
+npm run app:dev
+```
 
-本工具仅供技术交流与个人学习研究使用。视频与图片版权均归原平台及创作者所有，请勿用于任何商业盈利或侵犯他人知识产权之行为。
+需要 DevTools 调试时设置 `FVD_DEBUG_PORT=9222`，再用 Chrome DevTools 连接 `http://127.0.0.1:9222`。
+
+不启动 Vite 时，先构建前端再运行：
+
+```powershell
+npm run build
+npm run app
+```
+
+## 构建发布
+
+```powershell
+npm run package
+```
+
+脚本会构建前端、同步 Python 依赖，并用 PyInstaller 生成单文件：
+
+```text
+release/FreeVideoDownloader.exe
+```
+
+onefile 首次启动会解压到临时目录，速度略慢；未签名 exe 可能触发 SmartScreen 或杀软误报，正式分发时建议追加代码签名。
+
+## 数据位置
+
+- 设置：`%LOCALAPPDATA%\FreeVideoDownloader\settings.json`
+- 历史：`%LOCALAPPDATA%\FreeVideoDownloader\history.json`
+- 默认下载目录：`%USERPROFILE%\Downloads\FreeVideoDownloader`
+
+## 免责声明
+
+本工具仅供技术交流与个人学习研究使用。视频与图片版权均归原平台及创作者所有，请勿用于商业盈利或侵犯他人知识产权。

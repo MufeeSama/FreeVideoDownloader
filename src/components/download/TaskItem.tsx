@@ -10,7 +10,7 @@ import {
   FolderOpen,
   Loader2,
 } from "lucide-react";
-import { tauriApi } from "../../services/tauriApi";
+import { desktopApi } from "../../services/desktopApi";
 
 interface TaskItemProps {
   task: DownloadTaskRecord;
@@ -92,7 +92,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               )}
               <button
                 type="button"
-                onClick={() => tauriApi.openInExplorer(task.save_path)}
+                onClick={() => desktopApi.openInExplorer(task.save_path)}
                 title="在资源管理器中定位"
                 aria-label={`在资源管理器中定位 ${task.title}`}
                 className="p-1.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--raised-bg)] transition-colors"

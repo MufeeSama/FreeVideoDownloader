@@ -1,0 +1,18 @@
+[project]
+name = "free-video-downloader"
+version = "2.0.0"
+description = "Desktop downloader for watermark-free short videos"
+requires-python = ">=3.12"
+dependencies = [
+    "pywebview>=6.2,<7",
+    "httpx>=0.27",
+    "cryptography>=42",
+    "pystray>=0.19",
+    "pillow>=10",
+    "pyperclip>=1.9",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.11",
+]

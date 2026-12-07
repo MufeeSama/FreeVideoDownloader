@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { X, Download, Film, Loader2, AlertCircle } from "lucide-react";
-import { tauriApi } from "../../services/tauriApi";
+import { desktopApi } from "../../services/desktopApi";
 
 interface VideoPlayerModalProps {
   isOpen: boolean;
@@ -27,7 +27,7 @@ export const VideoPlayerModal: React.FC<VideoPlayerModalProps> = ({
     if (isOpen && videoUrl) {
       setIsLoading(true);
       setHasError(false);
-      tauriApi
+      desktopApi
         .getVideoProxyUrl(videoUrl, platform)
         .then((proxyUrl) => {
           setStreamUrl(proxyUrl);

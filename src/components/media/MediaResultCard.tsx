@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 
 import { VideoParseResult, VideoQualityInfo } from "../../types";
+import { desktopApi } from "../../services/desktopApi";
 import { QualityBadge } from "./QualityBadge";
 import { VideoPlayerModal } from "./VideoPlayerModal";
 import { ImageGalleryModal } from "./ImageGalleryModal";
@@ -48,7 +49,7 @@ export const MediaResultCard: React.FC<MediaResultCardProps> = ({
   const activeVideoUrl = currentQuality?.url || mainVideo?.url || "";
 
   const handleCopy = (text: string, label: string = "链接") => {
-    navigator.clipboard.writeText(text);
+    desktopApi.clipboardWrite(text).catch(() => navigator.clipboard.writeText(text));
     setCopiedLink(true);
     toast.success(`已复制${label}到剪贴板`);
     setTimeout(() => setCopiedLink(false), 2000);
@@ -167,6 +168,11 @@ export const MediaResultCard: React.FC<MediaResultCardProps> = ({
                     />
                   ))}
                 </div>
+                {result.warning && (
+                  <p className="mt-2 text-[11px] leading-relaxed text-amber-600 dark:text-amber-400">
+                    {result.warning}
+                  </p>
+                )}
               </div>
             )}
 

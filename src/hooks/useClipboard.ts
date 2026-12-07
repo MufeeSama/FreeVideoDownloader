@@ -1,5 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { readText } from "@tauri-apps/plugin-clipboard-manager";
+import { desktopApi } from "../services/desktopApi";
+
+/** 统一剪贴板读取：优先 Python 桥，回退浏览器 API */
+async function readClipboard(): Promise<string> {
+  try {
+    const text = await desktopApi.clipboardRead();
+    if (text) return text;
+  } catch {
+    // 回退到浏览器 API
+  }
+  return await navigator.clipboard.readText();
+}
 
 const URL_PATTERNS = [
   /https?:\/\/v\.douyin\.com\/[a-zA-Z0-9_\-]+/,
@@ -34,12 +45,7 @@ export function useClipboard(enabled: boolean = true) {
   const checkClipboard = useCallback(async () => {
     if (!enabled) return;
     try {
-      let text = "";
-      try {
-        text = await readText();
-      } catch {
-        text = await navigator.clipboard.readText();
-      }
+      const text = await readClipboard();
 
       if (!text || text.trim() === "" || text === lastProcessedText.current) {
         return;
@@ -74,13 +80,7 @@ export function useClipboard(enabled: boolean = true) {
 
   const pasteFromClipboard = async (): Promise<string | null> => {
     try {
-      let text = "";
-      try {
-        text = await readText();
-      } catch {
-        text = await navigator.clipboard.readText();
-      }
-      return text;
+      return await readClipboard();
     } catch (e) {
       console.warn("Failed to paste from clipboard:", e);
       return null;

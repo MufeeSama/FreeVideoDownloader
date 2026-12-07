@@ -1,5 +1,5 @@
 export interface VideoQualityInfo {
-  type: string; // e.g. "540p", "720p", "1080p", "超高清"
+  type: string; // e.g. "540p", "720p", "1080p", "2K", "4K", "4K 原画"
   url: string;
   size?: number;
   formatted_size?: string;
@@ -20,6 +20,8 @@ export interface VideoParseResult {
   pics?: string[];
   audio_url?: string;
   source_url: string;
+  /** 非致命降级提示（如 4K 原画直链缺失）。为空表示本次解析未降级。 */
+  warning?: string | null;
 }
 
 export type TaskStatus = 'downloading' | 'completed' | 'failed' | 'paused' | 'cancelled';
